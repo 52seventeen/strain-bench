@@ -178,16 +178,17 @@ tr:last-child td{border-bottom:0}
 
 .matrix-table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;table-layout:fixed}
 .matrix-table th{text-align:center;padding:11px 8px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-2);font-weight:600}
-.matrix-table th:first-child{text-align:left;padding-left:20px;width:270px}
+.matrix-table th:first-child{text-align:left;padding-left:20px;width:280px}
 .matrix-table td{padding:14px 8px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top;text-align:center}
-.matrix-table td:first-child{text-align:left;padding:13px 14px 12px 20px}
+.matrix-table td:first-child{text-align:left;padding:12px 14px 12px 20px}
 .matrix-table tbody tr.sp-header td{background:var(--bg);color:var(--accent);font-family:var(--font-serif);font-weight:700;font-size:14.5px;padding:8px 20px;text-align:left;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-style:italic;box-shadow:inset 3px 0 0 var(--accent)}
 .matrix-table tbody tr.sp-header:hover td{background:var(--bg)}
 
 .ds-source{font-weight:650;font-size:14px;color:var(--ink);line-height:1.35}
 .ds-name{font-weight:500;font-size:12px;color:var(--muted);font-family:var(--font-mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ds-name.primary{font-weight:650;font-size:14px;color:var(--ink);margin-top:0}
-.ds-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:12px;color:var(--muted)}
+.ds-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.ds-sub{margin-top:4px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .mcell-stack{display:flex;flex-direction:column;align-items:center;gap:6px}
 .mcell{display:flex;align-items:center;justify-content:center;width:100%;max-width:156px;height:48px;margin:0 auto;border-radius:8px;border:1px solid transparent;padding:0 8px;font-size:12px;font-weight:600;line-height:1.25;position:relative;transition:transform .12s,box-shadow .14s,border-color .14s,background .14s}
@@ -230,6 +231,7 @@ tr:last-child td{border-bottom:0}
 .badge.bad{color:var(--bad-ink);background:var(--bad-bg);border-color:var(--bad-bd)}
 .badge.wait{color:var(--warn-ink);background:var(--warn-bg);border-color:var(--warn-bd)}
 .badge.sp{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-border);font-style:italic}
+.badge.truth{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-border);font-weight:550}
 .badge.out{color:var(--warn-ink);background:var(--warn-bg);border-color:var(--warn-bd)}
 .badge.warn{color:var(--warn-ink);background:var(--warn-bg);border-color:var(--warn-bd)}
 
@@ -259,34 +261,17 @@ tr:last-child td{border-bottom:0}
 .dialog::backdrop{background:rgba(15,22,34,.58);backdrop-filter:blur(2px)}
 .dialog-inner{display:flex;flex-direction:column;max-height:90vh}
 .dialog-head{padding:16px 24px;border-bottom:1px solid var(--line);background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-shrink:0}
-.dialog h2{font-family:var(--font-sans);font-size:20px;font-weight:650;line-height:1.4;margin:0;letter-spacing:0;min-width:0;overflow-wrap:anywhere}
-.dialog-head .btn{flex-shrink:0}
+.dialog h2{font-family:var(--font-serif);font-size:20px;margin:0;letter-spacing:-.01em}
 .dialog-content{padding:20px 24px;overflow:auto}
 .meta-box{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:13px;line-height:1.7;margin:10px 0}
-.meta-row{display:grid;grid-template-columns:6em minmax(0,1fr) 28px;align-items:start;gap:8px;margin:6px 0}
-.meta-row>strong{font-weight:600;white-space:nowrap}
-.meta-row>code{min-width:0}
+.meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0}
 .meta-box code{font-family:var(--font-mono);font-size:12px;background:var(--surface-2);color:var(--ink);padding:2px 6px;border-radius:4px;border:1px solid var(--line-soft);overflow-wrap:anywhere}
-.detail-head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+.detail-head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 10px}
 .detail-head-row .detail-title{margin:0}
-.detail-title{font-family:var(--font-sans);font-size:16px;font-weight:650;line-height:1.5;letter-spacing:0;margin:0;color:var(--ink)}
-.detail-table{border:1px solid var(--line);border-radius:9px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
-.detail-table table{width:100%;min-width:560px;table-layout:fixed}
-.detail-table th,.detail-table td{padding:12px 14px;vertical-align:middle;font-variant-numeric:tabular-nums}
-.detail-table th{font-size:13px;font-weight:600;white-space:nowrap}
-.build-table th:nth-child(1){width:22%}
-.build-table th:nth-child(2){width:23%}
-.build-table th:nth-child(3){width:20%}
-.build-table th:nth-child(4){width:22%}
-.build-table th:nth-child(5){width:13%}
-.build-table th:nth-child(n+3),.build-table td:nth-child(n+3){text-align:right;white-space:nowrap}
-.profile-table th:first-child,.profile-table td:first-child{width:148px;position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap}
-.profile-table th:first-child{background:var(--surface-2);z-index:2}
-.profile-table th:last-child,.profile-table td:last-child{width:132px}
-.profile-table th:not(:first-child):not(:last-child),.profile-table td:not(:first-child):not(:last-child){text-align:center}
-.profile-table .actions{gap:8px}
-.detail-note{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
-.detail-head-row .toggle{margin:0;white-space:nowrap}
+.detail-title{font-family:var(--font-serif);font-size:16px;font-weight:700;margin:20px 0 10px;color:var(--ink)}
+.detail-table{border:1px solid var(--line);border-radius:9px;overflow:auto}
+.detail-table table{min-width:700px}
+.detail-table th,.detail-table td{padding:9.5px 12px;font-variant-numeric:tabular-nums}
 .chip{font-size:13px;white-space:nowrap}
 .chip.ok{color:var(--ok-ink)}
 .chip.bad{color:var(--bad-ink)}
@@ -320,8 +305,6 @@ tr:last-child td{border-bottom:0}
   .dialog{width:96vw}
   .dialog-head{padding:14px 16px}
   .dialog-content{padding:14px 16px}
-  .dialog h2{font-size:18px}
-  .detail-table th,.detail-table td{padding:11px 12px}
   .card{padding:12px 10px}
   .card .number{font-size:24px}
   .dir-row{max-width:100%}
@@ -552,6 +535,15 @@ function reportTitle(r,l,extra){
  const parts=[r.auto,l.dataset_source||l.dataset_id,l.name,extra].filter(Boolean);
  return parts.join(' · ');
 }
+function fmtPct(v){if(v==null)return'';const p=v*100;return(p>=10?p.toFixed(1):p>=1?p.toFixed(1):p.toFixed(2)).replace(/\.0$/,'')+'%'}
+function truthTooltip(t){
+ if(!t||!t.strains||!t.strains.length)return'';
+ return '真值（'+t.count+' 株'+(t.profile?' · '+t.profile:'')+'）：'+t.strains.map(s=>s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':'')).join(' · ');
+}
+function truthBadge(t){
+ if(!t||!t.label)return'';
+ return '<span class="badge truth" title="'+esc(truthTooltip(t))+'">'+esc(t.label)+'</span>';
+}
 function reportButton(url,label='查看报告',clsName='btn btn-primary',title=''){return url?'<a class="'+clsName+'" href="'+esc(viewerUrl(url,title))+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':'<span class="disabled">报告待生成</span>'}
 function autoRank(a){const s=a.replace(/^Auto/,'');return /^\d+$/.test(s)?[0,Number(s)]:[1,s.toLowerCase()]}
 function cmpAuto(a,b){const ra=autoRank(a),rb=autoRank(b);return ra[0]-rb[0]||(ra[0]===0?ra[1]-rb[1]:ra[1].localeCompare(rb[1]))}
@@ -681,10 +673,11 @@ function renderMatrix(entries){
   const mode=r.panel_mode||'in-panel';
   const rkey=sp+'||'+ds+'||'+mode;
   if(!rowMap.has(rkey)){
-   rowMap.set(rkey,{species:sp,dataset:ds,source:src,mode,sampleCount:l.samples.length,autos:new Set(),cells:new Map()});
+   rowMap.set(rkey,{species:sp,dataset:ds,source:src,mode,truth:l.truth||null,sampleCount:l.samples.length,autos:new Set(),cells:new Map()});
   }
   const mrow=rowMap.get(rkey);
   if(src&&!mrow.source)mrow.source=src;
+  if(l.truth&&!mrow.truth)mrow.truth=l.truth;
   mrow.autos.add(r.auto);
   if(l.samples.length>mrow.sampleCount)mrow.sampleCount=l.samples.length;
   if(!mrow.cells.has(col.key))mrow.cells.set(col.key,[]);
@@ -720,8 +713,9 @@ function renderMatrix(entries){
   }
   const autos=[...mrow.autos].sort(cmpAuto).join(' / ');
   const modeTag=mrow.mode==='out-of-panel'?'<span class="badge out">out-of-panel</span>':'<span class="badge">in-panel</span>';
+  const tTag=truthBadge(mrow.truth);
   const dsHeader=mrow.source?('<div class="ds-source">'+esc(mrow.source)+'</div><div class="ds-name" title="'+esc(mrow.dataset)+'">'+esc(mrow.dataset)+'</div>'):('<div class="ds-name primary">'+esc(mrow.dataset)+'</div>');
-  html+='<tr><td>'+dsHeader+'<div class="ds-meta">'+modeTag+'<span>'+mrow.sampleCount+' 样本</span><span style="white-space:nowrap">'+esc(autos)+'</span></div></td>';
+  html+='<tr><td>'+dsHeader+'<div class="ds-meta">'+modeTag+tTag+'</div><div class="ds-sub">'+mrow.sampleCount+' 样本 · '+esc(autos)+'</div></td>';
   for(const col of cols){
    const list=mrow.cells.get(col.key);
    if(!list||!list.length){html+='<td><span class="mcell-empty">—</span></td>';continue}
@@ -811,7 +805,8 @@ function render(){
   for(const l of r.levels){
    if(panel&&String(l.panel_size)!==panel)continue;
    if(onlyIssues&&!hasIssue(r,l))continue;
-   const hay=(r.auto+' '+(r.auto_dir||'')+' '+(r.run_dir||'')+' '+r.run_id+' '+(r.species||'')+' '+abbrSp(r.species)+' '+(r.panel_mode||'')+' '+l.name+' '+(l.dataset_id||'')+' '+(l.dataset_source||'')+' '+(l.outdir_rel||'')+' '+l.samples.map(s=>s.sample_id).join(' ')).toLowerCase();
+   const truthHay=l.truth?(l.truth.label+' '+(l.truth.strains||[]).map(s=>s.id).join(' ')):'';
+   const hay=(r.auto+' '+(r.auto_dir||'')+' '+(r.run_dir||'')+' '+r.run_id+' '+(r.species||'')+' '+abbrSp(r.species)+' '+(r.panel_mode||'')+' '+l.name+' '+(l.dataset_id||'')+' '+(l.dataset_source||'')+' '+truthHay+' '+(l.outdir_rel||'')+' '+l.samples.map(s=>s.sample_id).join(' ')).toLowerCase();
    if(q&&!hay.includes(q))continue;
    entries.push({r,l});
   }
@@ -846,7 +841,8 @@ function render(){
    const fillCls=total&&done===total?(/含失败/.test(curState)?'warn':'ok'):r.live&&done>0?'live':'';
    const tools=l.tools.map(t=>'<span class="chip '+cls(l.builds[t].state)+'">'+esc(names[t]||t)+' '+(l.builds[t].state==='success'?'✓':l.builds[t].state==='not_started'?'·':esc(l.builds[t].label))+'</span>').join('');
    const srcSub=l.dataset_source?'<span class="badge">'+esc(l.dataset_source)+'</span>':'';
-   return '<tr'+grp+'><td><div class="batch">'+esc(r.auto)+'</div>'+dirHtml+'<div class="tagrow">'+badge(purpose(r),r.invalid?(inOverview(r)?'人工干预':'failed'):r.live?'running':'')+spTag+modeTag+srcSub+'</div></td><td>'+badge(l.name)+'<div class="sub">'+esc(l.panel_size||'—')+' 个参考</div></td><td class="status-line">'+badge(curState)+'<div class="sub">'+esc(r.live&&(r.experiment===l.name||r.experiment.startsWith(l.name+'-'))?r.experiment+' · '+r.stage:'')+'</div></td><td title="已完成收尾 '+done+' / '+total+' 个样本"><span class="prog-num">'+done+' / '+total+'</span><div class="prog-bar"><div class="prog-fill '+fillCls+'" style="width:'+pct+'%"></div></div></td><td class="tools">'+tools+'</td><td class="col-actions"><div class="actions"><button type="button" class="btn" data-detail-idx="'+idx+'">详情</button>'+reportButton(l.report,'报告','btn btn-primary',reportTitle(r,l))+'</div></td></tr>';
+   const tTag=truthBadge(l.truth);
+   return '<tr'+grp+'><td><div class="batch">'+esc(r.auto)+'</div>'+dirHtml+'<div class="tagrow">'+badge(purpose(r),r.invalid?(inOverview(r)?'人工干预':'failed'):r.live?'running':'')+spTag+modeTag+tTag+srcSub+'</div></td><td>'+badge(l.name)+'<div class="sub">'+esc(l.panel_size||'—')+' 个参考</div></td><td class="status-line">'+badge(curState)+'<div class="sub">'+esc(r.live&&(r.experiment===l.name||r.experiment.startsWith(l.name+'-'))?r.experiment+' · '+r.stage:'')+'</div></td><td title="已完成收尾 '+done+' / '+total+' 个样本"><span class="prog-num">'+done+' / '+total+'</span><div class="prog-bar"><div class="prog-fill '+fillCls+'" style="width:'+pct+'%"></div></div></td><td class="tools">'+tools+'</td><td class="col-actions"><div class="actions"><button type="button" class="btn" data-detail-idx="'+idx+'">详情</button>'+reportButton(l.report,'报告','btn btn-primary',reportTitle(r,l))+'</div></td></tr>';
   }).join(''):'<tr><td colspan="6" class="empty">没有符合筛选条件的实验。</td></tr>';
  }
 
@@ -860,13 +856,14 @@ function showDetail(entry){
  const postFlag=(r.postprocess_corrected||l.postprocess_corrected)?'<span class="badge warn" title="该批次存在 POSTPROCESS_CORRECTION / postprocess_revision 后处理修正记录">含后处理修正</span>':'';
  const lvlMiss=(l.missing_artifacts&&l.missing_artifacts.length)?'<span class="badge warn" title="本层结果目录缺少预期评估产物">缺产物：'+esc(l.missing_artifacts.join('、'))+'</span>':'';
  const lvlAutoReview=(l.auto_review&&!l.samples.some(s=>s.auto_review===l.auto_review))?'<a class="btn btn-sub" href="'+esc(viewerUrl(l.auto_review,reportTitle(r,l,'复核报告')))+'" target="_blank" rel="noopener noreferrer">本层复核报告</a>':'';
- let html='<div class="pillrow">'+badge(layerState(r,l))+badge(purpose(r),r.invalid?(inOverview(r)?'人工干预':'failed'):r.live?'running':'')+(r.species?'<span class="badge sp">'+esc(r.species)+'</span>':'')+(r.panel_mode?'<span class="badge '+(r.panel_mode==='out-of-panel'?'out':'')+'">'+esc(r.panel_mode)+'</span>':'')+postFlag+lvlMiss+(l.report?reportButton(l.report,'打开本层报告','btn btn-primary btn-sub',reportTitle(r,l)):'')+lvlAutoReview+'</div>';
+ let html='<div class="pillrow">'+badge(layerState(r,l))+badge(purpose(r),r.invalid?(inOverview(r)?'人工干预':'failed'):r.live?'running':'')+(r.species?'<span class="badge sp">'+esc(r.species)+'</span>':'')+(r.panel_mode?'<span class="badge '+(r.panel_mode==='out-of-panel'?'out':'')+'">'+esc(r.panel_mode)+'</span>':'')+truthBadge(l.truth)+postFlag+lvlMiss+(l.report?reportButton(l.report,'打开本层报告','btn btn-primary btn-sub',reportTitle(r,l)):'')+lvlAutoReview+'</div>';
  const runDir=r.run_dir||r.run_id;
- html+='<div class="meta-box"><div class="meta-row"><strong>运行目录：</strong><code>'+esc(runDir)+'</code>'+copyBtn(runDir,'复制运行目录')+'</div><div class="meta-row"><strong>结果目录：</strong><code>'+esc(l.outdir_rel||'—')+'</code>'+(l.outdir_rel?copyBtn(l.outdir_rel,'复制结果目录'):'')+'</div><div class="meta-row"><strong>数据库目录：</strong><code>'+esc(l.dbdir_rel||'—')+'</code>'+(l.dbdir_rel?copyBtn(l.dbdir_rel,'复制数据库目录'):'')+'</div>'+(r.recovery_id?'<div class="meta-row"><strong>恢复记录：</strong><code>'+esc(r.recovery_id)+'</code></div>':'')+'</div>';
- html+='<div class="detail-head-row"><h3 id="detailBuildTitle" class="detail-title">Build</h3></div><div class="detail-table build-table"><table aria-labelledby="detailBuildTitle"><thead><tr><th scope="col">工具</th><th scope="col" title="原生工具执行状态">状态</th><th scope="col" title="墙钟耗时">耗时</th><th scope="col">峰值内存</th><th scope="col" title="请求线程数，不代表实际占用的CPU核心数">线程</th></tr></thead><tbody>';
+ const truthRow=(l.truth&&l.truth.strains&&l.truth.strains.length)?'<div class="meta-row"><strong>真值菌株：</strong>'+l.truth.strains.map(s=>'<code>'+esc(s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':''))+'</code>').join(' ')+'</div>':'';
+ html+='<div class="meta-box">'+truthRow+'<div class="meta-row"><strong>运行目录：</strong><code>'+esc(runDir)+'</code>'+copyBtn(runDir,'复制运行目录')+'</div><div class="meta-row"><strong>结果目录：</strong><code>'+esc(l.outdir_rel||'—')+'</code>'+(l.outdir_rel?copyBtn(l.outdir_rel,'复制结果目录'):'')+'</div><div class="meta-row"><strong>建库目录：</strong><code>'+esc(l.dbdir_rel||'—')+'</code>'+(l.dbdir_rel?copyBtn(l.dbdir_rel,'复制建库目录'):'')+'</div>'+(r.recovery_id?'<div class="meta-row"><strong>恢复记录：</strong><code>'+esc(r.recovery_id)+'</code></div>':'')+'</div>';
+ html+='<div class="detail-title">共享数据库建库</div><div class="detail-table"><table><thead><tr><th>工具</th><th>原生执行状态</th><th>墙钟耗时</th><th>峰值内存</th><th>请求线程</th></tr></thead><tbody>';
  html+=l.tools.map(t=>{const b=l.builds[t];const srcTip=b.metric_source?'口径：'+metricSourceLabel(b.metric_source):'';return '<tr><td>'+esc(names[t]||t)+'</td><td>'+statusCell(b)+'</td><td title="'+esc(srcTip)+'">'+esc(fmtWall(b))+'</td><td title="'+esc(srcTip)+'">'+esc(fmtRss(b))+'</td><td>'+esc(b.requested_threads||'—')+'</td></tr>'}).join('');
- html+='</tbody></table></div><p class="detail-note">耗时与峰值内存优先取原报告；* 为子进程记录。线程为请求值。</p>';
- html+='<div class="detail-head-row"><h3 id="detailProfileTitle" class="detail-title">Profile</h3><label class="toggle small" title="显示每个工具的耗时与峰值内存"><input id="showProfilePerf" type="checkbox"'+(showProfilePerf?' checked':'')+'>显示资源</label></div><div class="detail-table profile-table"><table aria-labelledby="detailProfileTitle" style="min-width:'+Math.max(560,280+l.tools.length*120)+'px"><thead><tr><th scope="col">样本</th>'+l.tools.map(t=>'<th>'+esc(names[t]||t)+'</th>').join('')+'<th>报告</th></tr></thead><tbody>';
+ html+='</tbody></table></div><p class="muted small">耗时与峰值内存与原版报告对齐；超时或尚未出报告的任务回退为子进程记录（带 *）。</p>';
+ html+='<div class="detail-head-row"><div class="detail-title">逐样本 profile 与报告</div><label class="toggle small"><input id="showProfilePerf" type="checkbox"'+(showProfilePerf?' checked':'')+'>显示耗时与内存</label></div><div class="detail-table"><table><thead><tr><th>样本</th>'+l.tools.map(t=>'<th>'+esc(names[t]||t)+'</th>').join('')+'<th>报告</th></tr></thead><tbody>';
  html+=l.samples.map(s=>{
   const repBtns='<div class="actions">'+reportButton(s.report,'报告','btn btn-primary',reportTitle(r,l,s.sample_id))+(s.auto_review?reportButton(s.auto_review,'复核','btn btn-sub',reportTitle(r,l,s.sample_id+' · 复核')):'')+'</div>';
   const missNote=(s.missing_artifacts&&s.missing_artifacts.length)?'<div class="warn-note">缺产物：'+esc(s.missing_artifacts.join('、'))+'</div>':'';
