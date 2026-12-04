@@ -487,6 +487,12 @@ function fmtWall(rec){
  const mark=rec.metric_source==='rusage'?'*':'';
  return duration(rec.wall_seconds)+mark;
 }
+function fmtDisk(rec){
+ const v=rec.disk_mb;
+ if(v==null)return'—';
+ if(v>=1024)return(v/1024).toFixed(1)+' GB';
+ return(v<10?v.toFixed(1):Math.round(v))+' MB';
+}
 function metricSourceLabel(src){return src==='report'?'原版报告':src==='benchmark'?'Snakemake实测':src==='rusage'?'子进程回退':''}
 function cls(v){if(/失败|超时|错误|被终止|手动终止|中断|stopped|failed|timeout|killed|manual|blocked|terminated/.test(v))return'bad';if(v==='success'||/已完成/.test(v))return'ok';if(v==='running'||v==='运行中'||v==='正在运行')return'live';if(/等待|待启动|待执行|准备中|人工干预/.test(v))return'wait';return''}
 function inOverview(r){return r.overview??r.latest}
@@ -860,8 +866,8 @@ function showDetail(entry){
  const runDir=r.run_dir||r.run_id;
  const truthRow=(l.truth&&l.truth.strains&&l.truth.strains.length)?'<div class="meta-row"><strong>真值菌株：</strong>'+l.truth.strains.map(s=>'<code>'+esc(s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':''))+'</code>').join(' ')+'</div>':'';
  html+='<div class="meta-box">'+truthRow+'<div class="meta-row"><strong>运行目录：</strong><code>'+esc(runDir)+'</code>'+copyBtn(runDir,'复制运行目录')+'</div><div class="meta-row"><strong>结果目录：</strong><code>'+esc(l.outdir_rel||'—')+'</code>'+(l.outdir_rel?copyBtn(l.outdir_rel,'复制结果目录'):'')+'</div><div class="meta-row"><strong>建库目录：</strong><code>'+esc(l.dbdir_rel||'—')+'</code>'+(l.dbdir_rel?copyBtn(l.dbdir_rel,'复制建库目录'):'')+'</div>'+(r.recovery_id?'<div class="meta-row"><strong>恢复记录：</strong><code>'+esc(r.recovery_id)+'</code></div>':'')+'</div>';
- html+='<div class="detail-title">共享数据库建库</div><div class="detail-table"><table><thead><tr><th>工具</th><th>原生执行状态</th><th>墙钟耗时</th><th>峰值内存</th><th>请求线程</th></tr></thead><tbody>';
- html+=l.tools.map(t=>{const b=l.builds[t];const srcTip=b.metric_source?'口径：'+metricSourceLabel(b.metric_source):'';return '<tr><td>'+esc(names[t]||t)+'</td><td>'+statusCell(b)+'</td><td title="'+esc(srcTip)+'">'+esc(fmtWall(b))+'</td><td title="'+esc(srcTip)+'">'+esc(fmtRss(b))+'</td><td>'+esc(b.requested_threads||'—')+'</td></tr>'}).join('');
+ html+='<div class="detail-title">共享数据库建库</div><div class="detail-table"><table><thead><tr><th>工具</th><th>原生执行状态</th><th>墙钟耗时</th><th>峰值内存</th><th>磁盘占用</th><th>请求线程</th></tr></thead><tbody>';
+ html+=l.tools.map(t=>{const b=l.builds[t];const srcTip=b.metric_source?'口径：'+metricSourceLabel(b.metric_source):'';const diskTip=b.disk_mb!=null?('原版报告 Section 5：'+b.disk_mb.toFixed(2)+' MB'):'';return '<tr><td>'+esc(names[t]||t)+'</td><td>'+statusCell(b)+'</td><td title="'+esc(srcTip)+'">'+esc(fmtWall(b))+'</td><td title="'+esc(srcTip)+'">'+esc(fmtRss(b))+'</td><td title="'+esc(diskTip)+'">'+esc(fmtDisk(b))+'</td><td>'+esc(b.requested_threads||'—')+'</td></tr>'}).join('');
  html+='</tbody></table></div><p class="muted small">耗时与峰值内存与原版报告对齐；超时或尚未出报告的任务回退为子进程记录（带 *）。</p>';
  html+='<div class="detail-head-row"><div class="detail-title">逐样本 profile 与报告</div><label class="toggle small"><input id="showProfilePerf" type="checkbox"'+(showProfilePerf?' checked':'')+'>显示耗时与内存</label></div><div class="detail-table"><table><thead><tr><th>样本</th>'+l.tools.map(t=>'<th>'+esc(names[t]||t)+'</th>').join('')+'<th>报告</th></tr></thead><tbody>';
  html+=l.samples.map(s=>{
