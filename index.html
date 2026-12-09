@@ -467,7 +467,8 @@ function layerState(r,l){
  const states=[...Object.values(l.builds),...l.samples.flatMap(s=>Object.values(s.tools))].map(v=>v.state);
  if(l.samples.length&&l.samples.every(s=>s.finished))return states.some(v=>/failed|timeout|manual|killed|blocked|stopped|terminated/.test(v))?'本层已完成，含失败':'本层已完成';
  if(r.live&&(r.experiment===l.name||r.experiment.startsWith(l.name+'-')))return r.status;
- if(states.every(v=>v==='not_started'))return'待执行';
+ const sampleStates=l.samples.flatMap(s=>Object.values(s.tools)).map(v=>v.state);
+ if(states.every(v=>v==='not_started')||(l.shared_db&&sampleStates.length&&sampleStates.every(v=>v==='not_started')))return'待执行';
  return r.live?'等待本层收尾':r.status;
 }
 function hasIssue(r,l){
@@ -656,7 +657,8 @@ function renderMatrix(entries){
   mrow.cells.get(col.key).push(entry);
  }
  const cols=[...colMap.values()].sort((a,b)=>a.order-b.order||a.key.localeCompare(b.key));
- const mrows=[...rowMap.values()].sort((a,b)=>cmpSpecies(a.species,b.species)||a.dataset.localeCompare(b.dataset,undefined,{numeric:true})||a.mode.localeCompare(b.mode));
+ const cohortTier=m=>{const d=m.dataset||'';if(/_pure\b/i.test(d))return 2;if(/_(?:bl|sa)\d+(?:even|stag)/i.test(d))return 1;if(/^ERR/i.test(d))return 0;return 3;};
+ const mrows=[...rowMap.values()].sort((a,b)=>cmpSpecies(a.species,b.species)||cohortTier(a)-cohortTier(b)||a.dataset.localeCompare(b.dataset,undefined,{numeric:true})||a.mode.localeCompare(b.mode));
 
  $('matrixHead').innerHTML='<tr><th>数据集（物种 · 样本组 · 模式）</th>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
 
