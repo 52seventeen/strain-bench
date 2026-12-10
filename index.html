@@ -527,7 +527,7 @@ function cmpSpecies(a,b){
 }
 function scaleCol(l){
  const ps=Number(l.panel_size);
- if(Number.isFinite(ps)&&ps>0&&ps<=10)return{key:'base',label:'基础库 (n2/n4/n5)',order:1};
+ if(Number.isFinite(ps)&&ps>0&&ps<=10)return{key:'base',label:'base (n2/n4/n5)',order:1};
  if(Number.isFinite(ps)&&ps>10)return{key:'n'+ps,label:'n'+ps,order:ps};
  return{key:String(l.name||'other'),label:String(l.name||'其他'),order:99999};
 }
