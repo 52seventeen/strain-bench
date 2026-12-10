@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark light">
-<title>StrainBench · 实验进度与报告</title>
+<title>StrainBench · Experiment Overview</title>
 <script>
 (function(){try{var s=localStorage.getItem('sb_theme');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t;}catch(_){document.documentElement.dataset.theme='dark';}})();
 </script>
@@ -304,7 +304,7 @@ tr:last-child td{border-bottom:0}
 </header>
 <main class="main">
   <section class="intro">
-    <h1>实验进度与报告</h1>
+    <h1>Experiment Overview</h1>
     <div class="intro-actions">
       <div class="view-switch" role="tablist" aria-label="视图切换">
         <button type="button" id="tabMatrix" class="view-tab active" role="tab" aria-selected="true">矩阵视图</button>
@@ -660,7 +660,7 @@ function renderMatrix(entries){
  const cohortTier=m=>{const d=m.dataset||'';if(/_pure\b/i.test(d))return 2;if(/_(?:bl|sa)\d+(?:even|stag)/i.test(d))return 1;if(/^ERR/i.test(d))return 0;return 3;};
  const mrows=[...rowMap.values()].sort((a,b)=>cmpSpecies(a.species,b.species)||cohortTier(a)-cohortTier(b)||a.dataset.localeCompare(b.dataset,undefined,{numeric:true})||a.mode.localeCompare(b.mode));
 
- $('matrixHead').innerHTML='<tr><th>数据集（物种 · 样本组 · 模式）</th>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
+ $('matrixHead').innerHTML='<tr><th>Data（物种 · 样本 · 模式）</th>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
 
  function pickCellPrimary(list){
   const score=e=>{
