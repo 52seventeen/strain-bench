@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strain-level profiling benchmark</title>
+<style>
+:root{color-scheme:light dark;
+--bg:#fcfcfb;--card:#ffffff;--line:#e4e3de;--ink:#0b0b0b;--ink2:#52514e;--ink3:#84837c;
+--grid:#ebeae5;--good:#0ca30c;--warn:#fab219;--bad:#d03b3b;}
+@media(prefers-color-scheme:dark){:root{
+--bg:#141413;--card:#1a1a19;--line:#33332f;--ink:#ffffff;--ink2:#c3c2b7;--ink3:#8f8e85;
+--grid:#2b2b28;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 16px 96px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:14px;margin:26px 0 6px;color:var(--ink);font-weight:600}
+h4{font-size:12.5px;margin:16px 0 4px;color:var(--ink3);font-weight:600;
+text-transform:uppercase;letter-spacing:.05em}
+section>h3:first-of-type{margin-top:8px}
+td{max-width:460px;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--ink3);font-size:13px;margin:0 0 28px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:20px 22px;margin:0 0 20px}
+.sub{color:var(--ink2);font-size:13.5px;margin:0 0 14px}
+.note{color:var(--ink2);font-size:13px;margin:14px 0 0;padding-top:12px;
+border-top:1px solid var(--line)}
+.muted{color:var(--ink3);font-size:13px}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--grid);
+padding:1px 5px;border-radius:4px}
+.hero{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.stat{flex:1 1 150px;background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.stat .v{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.stat .s{font-size:12.5px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);
+color:var(--ink2)}
+.chip.ok{border-color:#0ca30c;color:#0ca30c}
+.chip.warn{border-color:#ec835a;color:#ec835a}
+.chip.bad{border-color:#d03b3b;color:#d03b3b}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:12.5px;
+color:var(--ink2)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{width:11px;height:11px;border-radius:3px;display:inline-block;
+box-shadow:inset 0 0 0 1px rgba(128,128,120,.45)}
+.key i.dash{width:18px;height:0;border-top:2px dashed var(--ink3);border-radius:0}
+svg.chart{display:block;max-width:100%;height:auto;overflow:visible;margin:4px 0}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--line);stroke-width:1}
+.ident{stroke:var(--ink3);stroke-width:1.5;stroke-dasharray:5 4}
+text{fill:var(--ink2);font:12px ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+text.tick{font-size:11px;fill:var(--ink3)}
+text.na{fill:var(--ink3);font-size:10px}
+text.cat{fill:var(--ink2);font-size:12px}
+text.colhead{fill:var(--ink3);font-size:11px}
+text.val{fill:var(--ink2);font-size:11.5px}
+text.axlabel{fill:var(--ink3);font-size:11.5px}
+text.cellv{font-size:11.5px;font-weight:600}
+.bar,.dot,.cell{transition:opacity .12s}
+.bar:hover,.dot:hover,.cell:hover{opacity:.75;cursor:default}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:780px){.two{grid-template-columns:1fr}}
+.tw{overflow-x:auto;margin:14px 0 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:7px 11px;text-align:left;border-bottom:1px solid var(--line);
+white-space:nowrap}
+th{background:var(--grid);font-weight:600;color:var(--ink2);position:sticky;top:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--grid)}
+ol.flags{margin:0;padding-left:20px}
+ol.flags li{margin:0 0 12px;color:var(--ink2);font-size:13.5px}
+ol.flags li b{color:var(--ink)}
+footer{color:var(--ink3);font-size:12px;margin:28px 0 0;text-align:center}
+</style></head><body><div class="wrap">
+<h1>Strain-level profiling benchmark</h1>
+<p class="meta">generated 2026-12-22 10:34 · source <code>/media/desk16/iy278/te188122/ruiqi/strain-bench-3/results/saureus-spike_ERR14788560-ERR14788567_n5000_strainest/samples/ERR14788566_sa5even</code> ·
+hover any bar, dot or cell for its exact value</p>
+<div class="hero"><div class="stat"><span class="k">tools</span><span class="v">0</span><span class="s">compared</span></div><div class="stat"><span class="k">samples</span><span class="v">0</span><span class="s">0 with truth</span></div></div>
+<section><h2>9 · Read these before quoting any number</h2><ol class='flags'><li>F1 depends on the <code>min_abundance</code> cutoff in config.yaml, and it is not a small dependency. Sweep it and report the curve; a single value chosen once is a result about that value, not about the tools.</li></ol></section>
+<footer>Every number is read from results/ as-is; this page computes none of them.</footer>
+</div></body></html>
