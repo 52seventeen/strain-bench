@@ -662,7 +662,7 @@ function renderMatrix(entries){
 
  $('matrixHead').innerHTML='<tr><th>Data（物种 · 样本 · 模式）</th>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
 
- function pickCellPrimary(list){
+ function pickCellEntries(list){
   const score=e=>{
    const {r,l}=e;
    const multi=l.tools.length>1?1:0;
@@ -671,12 +671,25 @@ function renderMatrix(entries){
    const live=r.live?1:0;
    return [multi,hasRep,valid,live,r.created_at||''];
   };
-  const sorted=[...list].sort((a,b)=>{
+  const cmpScore=(a,b)=>{
    const sa=score(a),sb=score(b);
    for(let i=0;i<4;i++)if(sb[i]!==sa[i])return sb[i]-sa[i];
    return sb[4].localeCompare(sa[4]);
-  });
-  return {primary:sorted[0],extras:sorted.slice(1).filter(e=>!e.r.invalid&&e.l.tools.length===1)};
+  };
+  const multiList=list.filter(e=>e.l.tools.length>1);
+  if(multiList.length){
+   const byName=new Map();
+   for(const e of multiList){
+    const k=String(e.l.name||'');
+    if(!byName.has(k))byName.set(k,[]);
+    byName.get(k).push(e);
+   }
+   const primaries=[...byName.values()].map(arr=>arr.sort(cmpScore)[0]).sort((a,b)=>cmpAuto(a.r.auto,b.r.auto)||String(b.l.name||'').localeCompare(String(a.l.name||''),undefined,{numeric:true}));
+   const extras=list.filter(e=>!e.r.invalid&&e.l.tools.length===1).sort(cmpScore);
+   return {primaries,extras};
+  }
+  const sorted=[...list].sort(cmpScore);
+  return {primaries:[sorted[0]],extras:sorted.slice(1).filter(e=>!e.r.invalid&&e.l.tools.length===1)};
  }
 
  let html='',prevSp='';
@@ -693,17 +706,21 @@ function renderMatrix(entries){
   for(const col of cols){
    const list=mrow.cells.get(col.key);
    if(!list||!list.length){html+='<td><span class="mcell-empty">—</span></td>';continue}
-   const {primary,extras}=pickCellPrimary(list);
-   const {r,l}=primary;
-   const idx=detailRegistry.push(primary)-1;
-   const cat=matrixCategory(r,l);
-   const dot=cat.kind==='live'?'<span class="pulse-dot"></span>':'';
-   const titleTip=r.auto+' · '+l.name+'（'+cat.label+'）'+(l.report?' — 点击打开报告':' — 点击查看详情');
+   const {primaries,extras}=pickCellEntries(list);
+   const multiPrimary=primaries.length>1;
    let cellHtml='<div class="mcell-stack">';
-   if(l.report){
-    cellHtml+='<div class="mcell has-info '+cat.kind+'" title="'+esc(titleTip)+'"><a class="mcell-main" href="'+esc(viewerUrl(l.report,reportTitle(r,l)))+'" target="_blank" rel="noopener noreferrer"><span>'+dot+esc(cat.label)+'</span><span class="mcell-sub">'+esc(cat.sub)+'</span></a><button type="button" class="mcell-info" data-detail-idx="'+idx+'" title="查看耗时、内存与单样本详情">详</button></div>';
-   }else{
-    cellHtml+='<button type="button" class="mcell '+cat.kind+'" data-detail-idx="'+idx+'" title="'+esc(titleTip)+'"><span class="mcell-main"><span>'+dot+esc(cat.label)+'</span><span class="mcell-sub">'+esc(cat.sub)+'</span></span></button>';
+   for(const primary of primaries){
+    const {r,l}=primary;
+    const idx=detailRegistry.push(primary)-1;
+    const cat=matrixCategory(r,l);
+    const subText=(cat.kind==='live'&&(multiPrimary||!/^n\d+/i.test(l.name||'')))?(l.name+' · '+cat.sub):cat.sub;
+    const dot=cat.kind==='live'?'<span class="pulse-dot"></span>':'';
+    const titleTip=r.auto+' · '+l.name+'（'+cat.label+'）'+(l.report?' — 点击打开报告':' — 点击查看详情');
+    if(l.report){
+     cellHtml+='<div class="mcell has-info '+cat.kind+'" title="'+esc(titleTip)+'"><a class="mcell-main" href="'+esc(viewerUrl(l.report,reportTitle(r,l)))+'" target="_blank" rel="noopener noreferrer"><span>'+dot+esc(cat.label)+'</span><span class="mcell-sub">'+esc(subText)+'</span></a><button type="button" class="mcell-info" data-detail-idx="'+idx+'" title="查看耗时、内存与单样本详情">详</button></div>';
+    }else{
+     cellHtml+='<button type="button" class="mcell '+cat.kind+'" data-detail-idx="'+idx+'" title="'+esc(titleTip)+'"><span class="mcell-main"><span>'+dot+esc(cat.label)+'</span><span class="mcell-sub">'+esc(subText)+'</span></span></button>';
+    }
    }
    for(const ex of extras){
     const exIdx=detailRegistry.push(ex)-1;
