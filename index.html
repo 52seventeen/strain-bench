@@ -143,6 +143,12 @@ tr:last-child td{border-bottom:0}
 
 /* Matrix View — Even Column Proportions */
 .matrix-legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--line-soft);background:var(--surface-2);font-size:12.5px;color:var(--muted)}
+.sp-quickbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line-soft);background:var(--surface);font-size:12.5px}
+.sp-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:500;line-height:1.35;transition:border-color .14s,background .14s,color .14s}
+.sp-pill:hover{border-color:var(--accent-border);color:var(--ink);background:var(--surface-hover)}
+.sp-pill.active{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent);font-weight:600}
+.sp-pill .sp-name{font-family:var(--font-serif);font-style:italic}
+.sp-pill .sp-cnt{font-variant-numeric:tabular-nums;font-size:11.5px;opacity:.78}
 .legend-items{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .legend-item{display:inline-flex;align-items:center;gap:6px}
 .legend-swatch{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid transparent}
@@ -158,6 +164,13 @@ tr:last-child td{border-bottom:0}
 .matrix-table td:first-child{text-align:left;padding:12px 14px 12px 20px}
 .matrix-table tbody tr.sp-header td{background:var(--sp-bg);color:var(--accent);font-family:var(--font-serif);font-weight:700;font-size:14.5px;padding:8px 20px;text-align:left;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-style:italic;box-shadow:inset 3px 0 0 var(--accent)}
 .matrix-table tbody tr.sp-header:hover td{background:var(--sp-bg)}
+@media(max-width:1019px){
+ .matrix-table th:first-child,.matrix-table td:first-child{position:sticky;left:0;z-index:2;width:236px;max-width:236px;box-shadow:inset -1px 0 0 var(--line),6px 0 12px -6px rgba(0,0,0,.35)}
+ .matrix-table th:first-child{z-index:4;background:var(--surface-2);padding-left:14px}
+ .matrix-table td:first-child{background:var(--surface);padding-left:14px}
+ .matrix-table tbody tr:hover td:first-child{background:var(--surface-hover)}
+ .matrix-table tbody tr.sp-header td{position:sticky;left:0;z-index:2;width:auto;max-width:none;box-shadow:inset 3px 0 0 var(--accent)}
+}
 
 .ds-source{font-weight:650;font-size:14px;color:var(--ink);line-height:1.35}
 .ds-name{font-weight:500;font-size:12px;color:var(--muted);font-family:var(--font-mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -367,6 +380,7 @@ tr:last-child td{border-bottom:0}
     </div>
     <div id="filterBar" class="filter-bar"><span id="filterSummary"></span><div class="filter-actions"><button type="button" id="copyShareUrl" class="link-btn">复制视图链接</button><button type="button" id="resetFilters" class="link-btn">重置筛选</button></div></div>
     <div id="liveBanner" class="live-banner"></div>
+    <div id="spQuickBar" class="sp-quickbar" role="group" aria-label="物种快捷筛选"></div>
     <div id="matrixWrap" class="matrix-wrap" tabindex="0" role="region" aria-label="实验进度矩阵">
       <div class="matrix-legend">
         <div class="legend-items">
@@ -396,7 +410,7 @@ tr:last-child td{border-bottom:0}
 </main>
 <dialog id="detail" class="dialog" closedby="any" aria-labelledby="detailTitle"><div class="dialog-inner"><div class="dialog-head"><h2 id="detailTitle">实验详情</h2><button id="close" class="btn">关闭</button></div><div id="detailBody" class="dialog-content"></div></div></dialog>
 <script>
-let data=null,tag='',timer=null,selected=null,browserPollMs=180000,showProfilePerf=false,urlHydrated=false,viewMode='matrix';
+let data=null,mainRuns=[],historyRuns=[],historyLoadedFor='',historyLoading=false,tag='',timer=null,selected=null,browserPollMs=180000,showProfilePerf=false,urlHydrated=false,viewMode='matrix';
 let detailRegistry=[];
 const names={strainscan:'StrainScan',straingst:'StrainGST',strainify:'Strainify',strainest:'StrainEst',uniqsketch:'UniqSketch',pantax:'PanTax'};
 const shortSp={'Escherichia coli':'E. coli','Bifidobacterium longum':'B. longum','Staphylococcus aureus':'S. aureus'};
@@ -609,6 +623,7 @@ function setView(mode){
  $('tabList').classList.toggle('active',viewMode==='list');
  $('tabMatrix').setAttribute('aria-selected',String(viewMode==='matrix'));
  $('tabList').setAttribute('aria-selected',String(viewMode==='list'));
+ $('spQuickBar').classList.toggle('hidden',viewMode!=='matrix');
  $('matrixWrap').classList.toggle('hidden',viewMode!=='matrix');
  $('listWrap').classList.toggle('hidden',viewMode!=='list');
  render();
@@ -637,7 +652,7 @@ function applyInitialUrlFilters(speciesVals){
   viewMode='list';
   $('tabMatrix').classList.remove('active');$('tabList').classList.add('active');
   $('tabMatrix').setAttribute('aria-selected','false');$('tabList').setAttribute('aria-selected','true');
-  $('matrixWrap').classList.add('hidden');$('listWrap').classList.remove('hidden');
+  $('spQuickBar').classList.add('hidden');$('matrixWrap').classList.add('hidden');$('listWrap').classList.remove('hidden');
  }
  if(initParams.get('q'))$('search').value=initParams.get('q');
  const liveParam=initParams.get('live');
@@ -797,6 +812,55 @@ function renderMatrix(entries){
  }
  $('matrixBody').innerHTML=html;
 }
+function hydrateRuns(runs,catalog){
+ const cat=catalog||{};
+ for(const r of (runs||[])){
+  for(const l of (r.levels||[])){
+   if(!l.truth&&l.truth_ref&&cat[l.truth_ref])l.truth=cat[l.truth_ref];
+  }
+ }
+ return runs||[];
+}
+async function ensureHistoryLoaded(){
+ if(!data||!$('history').checked)return;
+ if(!data.history_count||historyLoadedFor===data.generated_at||historyLoading)return;
+ historyLoading=true;
+ try{
+  const resp=await fetch('./api/status_history.json',{cache:'no-store'});
+  if(!resp.ok)throw new Error('历史运行接口暂不可用');
+  const h=await resp.json();
+  historyRuns=hydrateRuns(h.runs,h.truth_catalog);
+  historyLoadedFor=data.generated_at;
+  data.runs=mainRuns.concat(historyRuns);
+  populateFilters();
+  render();
+ }catch(e){
+  $('error').textContent=e.message+'，当前仅显示概览批次。';
+  $('error').style.display='block';
+ }finally{historyLoading=false}
+}
+function renderSpeciesQuickBar(entriesWithoutSpecies,activeSp){
+ const bar=$('spQuickBar');
+ if(viewMode!=='matrix'){bar.classList.add('hidden');return}
+ const spRows=new Map();
+ for(const {r,l} of entriesWithoutSpecies){
+  if(!l)continue;
+  const sp=r.species||'未标注物种';
+  const ds=l.dataset_id||r.run_id;
+  const mode=r.panel_mode||'in-panel';
+  if(!spRows.has(sp))spRows.set(sp,new Set());
+  spRows.get(sp).add(ds+'||'+mode);
+ }
+ const list=[...spRows.entries()].sort((a,b)=>cmpSpecies(a[0],b[0]));
+ if(list.length<=1&&!activeSp){bar.classList.add('hidden');bar.innerHTML='';return}
+ bar.classList.remove('hidden');
+ const totalRows=list.reduce((n,[,s])=>n+s.size,0);
+ let html='<button type="button" class="sp-pill'+(!activeSp?' active':'')+'" data-sp=""><span>全部物种</span><span class="sp-cnt">'+totalRows+'</span></button>';
+ for(const [sp,set] of list){
+  html+='<button type="button" class="sp-pill'+(activeSp===sp?' active':'')+'" data-sp="'+esc(sp)+'" title="'+esc(sp)+'"><span class="sp-name">'+esc(abbrSp(sp))+'</span><span class="sp-cnt">'+set.size+'</span></button>';
+ }
+ bar.innerHTML=html;
+}
 function render(){
  if(!data)return;
  const current=data.runs.filter(inOverview);
@@ -832,20 +896,21 @@ function render(){
   $('liveBanner').innerHTML='';
  }
 
- const entries=[];
+ const entries=[],entriesNoSp=[];
  for(const r of data.runs){
   if(liveSel==='__all__'&&!r.live)continue;
   if(liveSel&&liveSel!=='__all__'&&r.key!==liveSel)continue;
   if(!liveSel&&!history&&!inOverview(r))continue;
   if(batch&&r.auto!==batch)continue;
-  if(sp&&r.species!==sp)continue;
   if(mode&&r.panel_mode!==mode)continue;
+  const spMatch=!sp||r.species===sp;
   if(!r.levels.length){
    if(panel)continue;
    if(onlyIssues&&!hasIssue(r,null))continue;
    const hay=(r.auto+' '+(r.auto_dir||'')+' '+(r.run_dir||'')+' '+r.run_id+' '+(r.species||'')+' '+abbrSp(r.species)+' '+(r.panel_mode||'')+' '+(r.status||'')+' '+(r.empty_reason||'')).toLowerCase();
    if(q&&!hay.includes(q))continue;
-   entries.push({r,l:null});
+   entriesNoSp.push({r,l:null});
+   if(spMatch)entries.push({r,l:null});
    continue;
   }
   for(const l of r.levels){
@@ -854,9 +919,11 @@ function render(){
    const truthHay=l.truth?(l.truth.label+' '+(l.truth.strains||[]).map(s=>s.id).join(' ')+' '+(l.truth.per_sample||[]).flatMap(ps=>(ps.strains||[]).map(s=>s.id)).join(' ')):'';
    const hay=(r.auto+' '+(r.auto_dir||'')+' '+(r.run_dir||'')+' '+r.run_id+' '+(r.species||'')+' '+abbrSp(r.species)+' '+(r.panel_mode||'')+' '+l.name+' '+(l.dataset_id||'')+' '+(l.dataset_source||'')+' '+truthHay+' '+(l.outdir_rel||'')+' '+l.samples.map(s=>s.sample_id).join(' ')).toLowerCase();
    if(q&&!hay.includes(q))continue;
-   entries.push({r,l});
+   entriesNoSp.push({r,l});
+   if(spMatch)entries.push({r,l});
   }
  }
+ renderSpeciesQuickBar(entriesNoSp,sp);
  entries.sort((a,b)=>cmpAuto(a.r.auto,b.r.auto)||(a.r.species||'').localeCompare(b.r.species||'')||(a.r.panel_mode||'').localeCompare(b.r.panel_mode||'')||(Number(a.l?.panel_size??1e9)-Number(b.l?.panel_size??1e9))||String(a.l?.name||'').localeCompare(String(b.l?.name||''),undefined,{numeric:true})||b.r.created_at.localeCompare(a.r.created_at));
 
  const anyFilter=Boolean(q||liveSel||batch||sp||mode||panel||onlyIssues||history);
@@ -901,7 +968,9 @@ function showDetail(entry){
  $('detailTitle').textContent=r.auto+' · '+l.name+(l.dataset_source?' · '+l.dataset_source:l.dataset_id?' · '+l.dataset_id:'');
  const sharedFlag=l.shared_db?('<span class="badge shared" title="'+esc(l.reused_run_id?('直接复用冻结只读建库目录，源批次：'+l.reused_from+' / '+l.reused_run_id):'直接复用已冻结的只读建库目录，本批次未重复建库')+'">复用只读库'+(l.reused_from?' · 来源 '+esc(l.reused_from):'')+'</span>'):'';
  const postFlag=(r.postprocess_corrected||l.postprocess_corrected)?'<span class="badge warn" title="该批次存在 POSTPROCESS_CORRECTION / postprocess_revision 后处理修正记录">含后处理修正</span>':'';
- const lvlMiss=(l.missing_artifacts&&l.missing_artifacts.length)?'<span class="badge warn" title="本层结果目录缺少预期评估产物">缺产物：'+esc(l.missing_artifacts.join('、'))+'</span>':'';
+ const hasAnyOk=m=>Object.values(m||{}).some(v=>v&&v.state==='success');
+ const lvlAnyOk=hasAnyOk(l.builds)||l.samples.some(s=>hasAnyOk(s.tools));
+ const lvlMiss=(l.missing_artifacts&&l.missing_artifacts.length)?(lvlAnyOk?'<span class="badge warn" title="本层存在成功工具但结果目录缺少预期评估产物">缺产物：'+esc(l.missing_artifacts.join('、'))+'</span>':'<span class="badge" title="本层全部工具均未成功或被阻断，未生成预期评估产物（原检测项：'+esc(l.missing_artifacts.join('、'))+'）">无工具成功 · 未生成评估产物</span>'):'';
  const lvlAutoReview=(l.auto_review&&!l.samples.some(s=>s.auto_review===l.auto_review))?'<a class="btn btn-sub" href="'+esc(viewerUrl(l.auto_review,reportTitle(r,l,'复核报告')))+'" target="_blank" rel="noopener noreferrer">本层复核报告</a>':'';
  let html='<div class="pillrow">'+badge(layerState(r,l))+badge(purpose(r),r.invalid?(inOverview(r)?'人工干预':'failed'):r.live?'running':'')+(r.species?'<span class="badge sp">'+esc(r.species)+'</span>':'')+(r.panel_mode?'<span class="badge '+(r.panel_mode==='out-of-panel'?'out':'')+'">'+esc(r.panel_mode)+'</span>':'')+truthBadge(l.truth)+sharedFlag+postFlag+lvlMiss+(l.report?reportButton(l.report,'打开本层报告','btn btn-primary btn-sub',reportTitle(r,l)):'')+lvlAutoReview+'</div>';
  const runDir=r.run_dir||r.run_id;
@@ -914,7 +983,8 @@ function showDetail(entry){
  html+='<div class="detail-head-row"><div class="detail-title">逐样本 profile 与报告</div><label class="toggle small"><input id="showProfilePerf" type="checkbox"'+(showProfilePerf?' checked':'')+'>显示耗时与内存</label></div><div class="detail-table"><table><thead><tr><th>样本</th>'+l.tools.map(t=>'<th>'+esc(names[t]||t)+'</th>').join('')+'<th>报告</th></tr></thead><tbody>';
  html+=l.samples.map(s=>{
   const repBtns='<div class="actions">'+reportButton(s.report,'报告','btn btn-primary',reportTitle(r,l,s.sample_id))+(s.auto_review?reportButton(s.auto_review,'复核','btn btn-sub',reportTitle(r,l,s.sample_id+' · 复核')):'')+'</div>';
-  const missNote=(s.missing_artifacts&&s.missing_artifacts.length)?'<div class="warn-note">缺产物：'+esc(s.missing_artifacts.join('、'))+'</div>':'';
+  const smpAnyOk=hasAnyOk(s.tools);
+  const missNote=(s.missing_artifacts&&s.missing_artifacts.length)?(smpAnyOk?'<div class="warn-note">缺产物：'+esc(s.missing_artifacts.join('、'))+'</div>':'<div class="sub" title="该样本全部工具均未成功或被阻断（原检测项：'+esc(s.missing_artifacts.join('、'))+'）">无工具成功，未生成评估产物</div>'):'';
   const reuseNote=s.report_note?'<div class="sub">'+esc(s.report_note)+'</div>':'';
   return '<tr><td>'+esc(s.sample_id)+'</td>'+l.tools.map(t=>'<td>'+profileCell(s.tools[t])+'</td>').join('')+'<td>'+repBtns+missNote+reuseNote+'</td></tr>';
  }).join('');
@@ -936,14 +1006,19 @@ function toggleLiveCard(){
 async function load(){
  $('refresh').disabled=true;
  try{const response=await fetch('./api/status.json',{headers:tag?{'If-None-Match':tag}:{},cache:'no-store'});if(response.status===304){render();return}if(!response.ok)throw new Error('状态接口暂不可用');data=await response.json();tag=response.headers.get('ETag')||'';
+  mainRuns=hydrateRuns(data.runs,data.truth_catalog);
+  data.runs=($('history').checked&&historyLoadedFor===data.generated_at)?mainRuns.concat(historyRuns):mainRuns;
   const configuredPollMs=Math.max(1000,Number(data.browser_poll_seconds)*1000);
   if(configuredPollMs!==browserPollMs){browserPollMs=configuredPollMs;schedule()}
   populateFilters();
   $('error').style.display='none';render();
+  if($('history').checked)ensureHistoryLoaded();
  }catch(e){$('error').textContent=e.message+'，暂保留上次快照。';$('error').style.display='block'}finally{$('refresh').disabled=false}
 }
 function schedule(){clearInterval(timer);if(!document.hidden)timer=setInterval(load,browserPollMs)}
-['search','liveBatch','batch','species','mode','panel','onlyIssues','history'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+['search','liveBatch','batch','species','mode','panel','onlyIssues'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('history').addEventListener('change',()=>{render();if($('history').checked)ensureHistoryLoaded()});
+$('spQuickBar').addEventListener('click',e=>{const b=e.target.closest('button[data-sp]');if(!b)return;$('species').value=b.dataset.sp;render()});
 $('themeToggle').onclick=toggleTheme;
 $('tabMatrix').onclick=()=>setView('matrix');
 $('tabList').onclick=()=>setView('list');
