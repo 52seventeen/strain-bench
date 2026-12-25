@@ -1,43 +1,28 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark light">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark">
 <title>StrainBench · 实验报告</title>
-<script>
-(function(){try{var s=localStorage.getItem('sb_theme');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t;}catch(_){document.documentElement.dataset.theme='dark';}})();
-</script>
 <style>
 :root{
   color-scheme:dark;
   --font-serif:"Newsreader","Source Serif 4","Noto Serif SC",Georgia,"Songti SC","STSong",serif;
   --font-sans:Inter,"PingFang SC","Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --bg:#0f1218;--card:#161b24;--surface-2:#1e2532;--line:#2d3748;--line-soft:#222b3a;
-  --ink:#f1efe9;--ink2:#c5ccd8;--ink3:#98a3b5;--grid:#252f42;
-  --good:#6fdca9;--warn:#f4c676;--bad:#f59a95;
-  --accent:#7fb0f5;--accent-hover:#9bc3fa;--accent-soft:#1a273d;--accent-border:#334e78;
-  --btn-pri-bg:#366cc2;--btn-pri-ink:#ffffff;
-  --gold:#d4aa63;
-  --top-bg:#0b0f17;--top-border:#1d2638;--top-ink:#f4f2ec;--top-muted:#9fb0c8;
-  --shadow-sm:0 1px 3px rgba(0,0,0,.28);
-  --shadow-md:0 8px 24px rgba(0,0,0,.38);
-}
-:root[data-theme="light"]{
-  color-scheme:light;
-  --bg:#faf8f4;--card:#ffffff;--surface-2:#f3efe7;--line:#e4dfd3;--line-soft:#eeeae0;
-  --ink:#18202c;--ink2:#4a5565;--ink3:#6d7787;--grid:#ede9df;
-  --good:#16794f;--warn:#c2781a;--bad:#b83834;
-  --accent:#254370;--accent-hover:#1a3359;--accent-soft:#edf1f8;--accent-border:#c4d2e6;
-  --btn-pri-bg:#254370;--btn-pri-ink:#ffffff;
-  --gold:#b58847;
-  --top-bg:#162338;--top-border:#253854;--top-ink:#f6f4ef;--top-muted:#b5c3d8;
-  --shadow-sm:0 1px 2px rgba(24,32,44,.04);
-  --shadow-md:0 6px 20px rgba(24,32,44,.07);
+  --bg:#0b0e14;--card:#121722;--surface-2:#181f2e;--line:#243044;--line-soft:#1b2434;
+  --ink:#f3f5f8;--ink2:#c2ccdc;--ink3:#8b98ae;--grid:#202a3c;
+  --good:#6ee7b7;--warn:#fbbf24;--bad:#fda4af;
+  --accent:#7aa8ff;--accent-hover:#9bc0ff;--accent-soft:#15233d;--accent-border:#2c4a7c;
+  --btn-pri-bg:#2f66c4;--btn-pri-ink:#ffffff;
+  --gold:#dfb56c;
+  --top-bg:rgba(9,12,18,.92);--top-border:#1c2536;--top-ink:#f5f7fa;--top-muted:#94a3b8;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35);
+  --shadow-md:0 10px 28px rgba(0,0,0,.46);
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;container-type:scroll-state}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--font-sans);-webkit-font-smoothing:antialiased}
+body{margin:0;background:radial-gradient(ellipse 85% 32% at 50% -10%,rgba(122,168,255,.07),transparent 70%),var(--bg);color:var(--ink);font:15px/1.65 var(--font-sans);-webkit-font-smoothing:antialiased}
 button,a{font:inherit;outline-offset:3px}
 button{cursor:pointer}
 a{color:var(--accent);text-decoration:none}
@@ -46,7 +31,7 @@ a:hover{text-decoration:underline}
 .progress-bar{position:fixed;top:0;left:0;height:2.5px;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));z-index:60;transition:width .08s linear;pointer-events:none}
 
 /* Compact Auto-Hiding Sticky Top Bar */
-.topbar{position:sticky;top:0;z-index:40;background:var(--top-bg);color:var(--top-ink);border-top:2px solid var(--gold);border-bottom:1px solid var(--top-border);transition:transform .2s ease}
+.topbar{position:sticky;top:0;z-index:40;background:var(--top-bg);backdrop-filter:blur(12px);color:var(--top-ink);border-top:2px solid var(--gold);border-bottom:1px solid var(--top-border);transition:transform .2s ease}
 @container scroll-state((scrolled:bottom) and (scrollable:top)){
   .topbar:not(:focus-within){transform:translateY(-100%)}
 }
@@ -59,12 +44,8 @@ a:hover{text-decoration:underline}
 .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .tbtn{display:inline-flex;align-items:center;gap:5px;padding:5px 10.5px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(181,195,216,.24);color:var(--top-ink);font-size:12.5px;white-space:nowrap;transition:background .14s,border-color .14s}
 .tbtn:hover{background:rgba(255,255,255,.15);border-color:rgba(181,195,216,.46);text-decoration:none}
-.tbtn-accent{background:var(--gold);border-color:var(--gold);color:#141a24;font-weight:600}
+.tbtn-accent{background:var(--gold);border-color:var(--gold);color:#111620;font-weight:600}
 .tbtn-accent:hover{filter:brightness(1.06);background:var(--gold)}
-.tbtn .opt-dark{display:none}
-.tbtn .opt-light{display:inline-flex;align-items:center;gap:5px}
-:root[data-theme="light"] .tbtn .opt-light{display:none}
-:root[data-theme="light"] .tbtn .opt-dark{display:inline-flex;align-items:center;gap:5px}
 
 /* Two-Column Publication Layout */
 .shell{max-width:1400px;margin:0 auto;padding:26px 24px 76px;display:grid;grid-template-columns:224px minmax(0,1fr);gap:28px;align-items:start}
@@ -183,6 +164,7 @@ a:hover{text-decoration:underline}
   .report-article h1{font-size:24px}
 }
 @media print{
+  :root{color-scheme:light;--bg:#fff;--card:#fff;--surface-2:#f5f5f5;--line:#d4d4d4;--line-soft:#e5e5e5;--ink:#111;--ink2:#333;--ink3:#555;--grid:#e5e5e5;--good:#166534;--warn:#92400e;--bad:#991b1b}
   .topbar,.toc-aside,.mobile-toc,.progress-bar,.zoom-btn{display:none!important}
   body{background:#fff;color:#111}
   .shell{display:block;padding:0;max-width:none}
@@ -201,10 +183,6 @@ a:hover{text-decoration:underline}
       <span class="doc-title" id="topTitle">实验报告</span>
     </div>
     <div class="topbar-actions">
-      <button type="button" id="themeToggle" class="tbtn" aria-label="切换亮色或暗色主题">
-        <span class="opt-dark"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 10.2A5.6 5.6 0 0 1 5.8 2.8a5.8 5.8 0 1 0 7.4 7.4Z"/></svg><span>暗色</span></span>
-        <span class="opt-light"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg><span>亮色</span></span>
-      </button>
       <a id="rawLink" class="tbtn" href="#" target="_blank" rel="noopener noreferrer" title="打开未经包装的原版 report.html（与服务器字节完全一致）">原版 HTML</a>
       <button type="button" id="printBtn" class="tbtn tbtn-accent" title="打印或另存为 PDF">打印 / PDF</button>
     </div>
@@ -249,17 +227,6 @@ a:hover{text-decoration:underline}
 
 <script>
 const $=id=>document.getElementById(id);
-function resolvedTheme(){
- return document.documentElement.dataset.theme==='light'?'light':'dark';
-}
-function toggleTheme(){
- const target=resolvedTheme()==='dark'?'light':'dark';
- const meta=document.querySelector('meta[name="color-scheme"]');
- document.documentElement.dataset.theme=target;
- if(meta)meta.content=target;
- try{if(target==='dark')localStorage.removeItem('sb_theme');else localStorage.setItem('sb_theme','light');}catch(_){}
-}
-$('themeToggle').onclick=toggleTheme;
 $('printBtn').onclick=()=>window.print();
 
 // Fallback auto-hide topbar where CSS container scroll-state is unsupported
