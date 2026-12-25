@@ -143,7 +143,7 @@ tr:last-child td{border-bottom:0}
 
 /* Matrix View — Even Column Proportions */
 .matrix-legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--line-soft);background:var(--surface-2);font-size:12.5px;color:var(--muted)}
-.sp-quickbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line-soft);background:var(--surface);font-size:12.5px}
+.sp-quickbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line-soft);background:var(--surface);font-size:12.5px}
 .sp-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:500;line-height:1.35;transition:border-color .14s,background .14s,color .14s}
 .sp-pill:hover{border-color:var(--accent-border);color:var(--ink);background:var(--surface-hover)}
 .sp-pill.active{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent);font-weight:600}
@@ -366,21 +366,9 @@ tr:last-child td{border-bottom:0}
   </section>
 
   <section class="panel-frame">
-    <div class="toolbar">
-      <input id="search" type="search" aria-label="搜索实验" placeholder="搜索数据集、SRR/ERR、批次…">
-      <select id="liveBatch" aria-label="筛选正在运行的批次"><option value="">运行中批次</option></select>
-      <select id="batch" aria-label="筛选批次"><option value="">全部批次</option></select>
-      <select id="species" aria-label="筛选物种"><option value="">全部物种</option></select>
-      <select id="mode" aria-label="筛选模式"><option value="">全部模式</option></select>
-      <select id="panel" aria-label="筛选panel"><option value="">全部 panel</option></select>
-      <div class="toolbar-checks">
-        <label class="toggle"><input id="onlyIssues" type="checkbox">含失败／超时</label>
-        <label class="toggle"><input id="history" type="checkbox">历史运行</label>
-      </div>
-    </div>
+    <div id="spQuickBar" class="sp-quickbar" role="group" aria-label="物种快捷筛选"></div>
     <div id="filterBar" class="filter-bar"><span id="filterSummary"></span><div class="filter-actions"><button type="button" id="copyShareUrl" class="link-btn">复制视图链接</button><button type="button" id="resetFilters" class="link-btn">重置筛选</button></div></div>
     <div id="liveBanner" class="live-banner"></div>
-    <div id="spQuickBar" class="sp-quickbar" role="group" aria-label="物种快捷筛选"></div>
     <div id="matrixWrap" class="matrix-wrap" tabindex="0" role="region" aria-label="实验进度矩阵">
       <div class="matrix-legend">
         <div class="legend-items">
@@ -411,6 +399,7 @@ tr:last-child td{border-bottom:0}
 <dialog id="detail" class="dialog" closedby="any" aria-labelledby="detailTitle"><div class="dialog-inner"><div class="dialog-head"><h2 id="detailTitle">实验详情</h2><button id="close" class="btn">关闭</button></div><div id="detailBody" class="dialog-content"></div></div></dialog>
 <script>
 let data=null,mainRuns=[],historyRuns=[],historyLoadedFor='',historyLoading=false,tag='',timer=null,selected=null,browserPollMs=180000,showProfilePerf=false,urlHydrated=false,viewMode='matrix';
+let activeLive='',activeSpecies='',activeHistory=false;
 let detailRegistry=[];
 const names={strainscan:'StrainScan',straingst:'StrainGST',strainify:'Strainify',strainest:'StrainEst',uniqsketch:'UniqSketch',pantax:'PanTax'};
 const shortSp={'Escherichia coli':'E. coli','Bifidobacterium longum':'B. longum','Staphylococcus aureus':'S. aureus'};
@@ -623,7 +612,6 @@ function setView(mode){
  $('tabList').classList.toggle('active',viewMode==='list');
  $('tabMatrix').setAttribute('aria-selected',String(viewMode==='matrix'));
  $('tabList').setAttribute('aria-selected',String(viewMode==='list'));
- $('spQuickBar').classList.toggle('hidden',viewMode!=='matrix');
  $('matrixWrap').classList.toggle('hidden',viewMode!=='matrix');
  $('listWrap').classList.toggle('hidden',viewMode!=='list');
  render();
@@ -632,70 +620,41 @@ function syncUrlFilters(){
  if(!urlHydrated)return;
  const p=new URLSearchParams();
  if(viewMode==='list')p.set('view','list');
- const q=$('search').value.trim(),live=$('liveBatch').value,batch=$('batch').value,sp=$('species').value,mode=$('mode').value,panel=$('panel').value;
- if(q)p.set('q',q);
- if(live)p.set('live',live==='__all__'?'all':live);
- if(batch)p.set('batch',batch);
- if(sp)p.set('species',abbrSp(sp));
- if(mode)p.set('mode',mode);
- if(panel)p.set('panel',panel);
- if($('onlyIssues').checked)p.set('issue','1');
- if($('history').checked)p.set('history','1');
+ if(activeLive)p.set('live',activeLive==='__all__'?'all':activeLive);
+ if(activeSpecies)p.set('species',abbrSp(activeSpecies));
+ if(activeHistory)p.set('history','1');
  const qs=p.toString();
  const next=location.pathname+(qs?'?'+qs:'');
  if(next!==location.pathname+location.search)history.replaceState(null,'',next);
 }
-function applyInitialUrlFilters(speciesVals){
+function applyInitialUrlFilters(speciesVals,liveKeys){
  if(urlHydrated)return;
  urlHydrated=true;
  if(initParams.get('view')==='list'){
   viewMode='list';
   $('tabMatrix').classList.remove('active');$('tabList').classList.add('active');
   $('tabMatrix').setAttribute('aria-selected','false');$('tabList').setAttribute('aria-selected','true');
-  $('spQuickBar').classList.add('hidden');$('matrixWrap').classList.add('hidden');$('listWrap').classList.remove('hidden');
+  $('matrixWrap').classList.add('hidden');$('listWrap').classList.remove('hidden');
  }
- if(initParams.get('q'))$('search').value=initParams.get('q');
  const liveParam=initParams.get('live');
- if(liveParam){
+ if(liveParam&&liveKeys.length){
   const mapped=liveParam==='all'?'__all__':liveParam;
-  if([...$('liveBatch').options].some(o=>o.value===mapped&&!o.disabled))$('liveBatch').value=mapped;
+  if(mapped==='__all__'||liveKeys.includes(mapped))activeLive=mapped;
  }
- const b=initParams.get('batch');
- if(b&&[...$('batch').options].some(o=>o.value===b))$('batch').value=b;
  const spParam=initParams.get('species');
  if(spParam){
   const matched=speciesVals.find(v=>v===spParam||abbrSp(v).toLowerCase()===spParam.toLowerCase());
-  if(matched)$('species').value=matched;
+  if(matched)activeSpecies=matched;
  }
- const m=initParams.get('mode');
- if(m&&[...$('mode').options].some(o=>o.value===m))$('mode').value=m;
- const p=initParams.get('panel');
- if(p&&[...$('panel').options].some(o=>o.value===p))$('panel').value=p;
- if(initParams.get('issue')==='1')$('onlyIssues').checked=true;
- if(initParams.get('history')==='1')$('history').checked=true;
+ if(initParams.get('history')==='1')activeHistory=true;
 }
 function populateFilters(){
- const liveSel=$('liveBatch').value,batch=$('batch').value,sp=$('species').value,mode=$('mode').value,panel=$('panel').value;
- const liveRuns=data.runs.filter(r=>r.live).sort((a,b)=>cmpAuto(a.auto,b.auto)||b.created_at.localeCompare(a.created_at));
- let liveOpts='<option value="">运行中批次</option>';
- if(liveRuns.length){
-  liveOpts+='<option value="__all__">全部运行中（'+liveRuns.length+'）</option>';
-  liveOpts+=liveRuns.map(r=>'<option value="'+esc(r.key)+'">'+esc(liveRunOptionLabel(r))+'</option>').join('');
- }else{
-  liveOpts+='<option value="__all__" disabled>当前无运行中</option>';
- }
- $('liveBatch').innerHTML=liveOpts;
- if(liveSel&&[...$('liveBatch').options].some(o=>o.value===liveSel&&!o.disabled))$('liveBatch').value=liveSel;
- else $('liveBatch').value='';
-
- $('batch').innerHTML='<option value="">全部批次</option>'+[...new Set(data.runs.map(r=>r.auto))].sort(cmpAuto).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');$('batch').value=batch;
+ const liveKeys=data.runs.filter(r=>r.live).map(r=>r.key);
+ if(activeLive&&activeLive!=='__all__'&&!liveKeys.includes(activeLive))activeLive=liveKeys.length?'__all__':'';
+ if(activeLive==='__all__'&&!liveKeys.length)activeLive='';
  const speciesVals=[...new Set(data.runs.map(r=>r.species).filter(Boolean))].sort(cmpSpecies);
- $('species').innerHTML='<option value="">全部物种</option>'+speciesVals.map(v=>'<option value="'+esc(v)+'" title="'+esc(v)+'">'+esc(abbrSp(v))+'</option>').join('');$('species').value=sp;
- const modeVals=[...new Set(data.runs.map(r=>r.panel_mode).filter(Boolean))].sort();
- $('mode').innerHTML='<option value="">全部模式</option>'+modeVals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');$('mode').value=mode;
- const panelVals=[...new Set(data.runs.flatMap(r=>r.levels.map(l=>l.panel_size)).filter(v=>v!=null&&v!==''))].map(String).sort((a,b)=>Number(a)-Number(b));
- $('panel').innerHTML='<option value="">全部 panel</option>'+panelVals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');$('panel').value=panel;
- applyInitialUrlFilters(speciesVals);
+ if(activeSpecies&&!speciesVals.includes(activeSpecies))activeSpecies='';
+ applyInitialUrlFilters(speciesVals,liveKeys);
 }
 function renderMatrix(entries){
  const levelEntries=entries.filter(e=>e.l);
@@ -822,7 +781,7 @@ function hydrateRuns(runs,catalog){
  return runs||[];
 }
 async function ensureHistoryLoaded(){
- if(!data||!$('history').checked)return;
+ if(!data||!activeHistory)return;
  if(!data.history_count||historyLoadedFor===data.generated_at||historyLoading)return;
  historyLoading=true;
  try{
@@ -841,7 +800,6 @@ async function ensureHistoryLoaded(){
 }
 function renderSpeciesQuickBar(entriesWithoutSpecies,activeSp){
  const bar=$('spQuickBar');
- if(viewMode!=='matrix'){bar.classList.add('hidden');return}
  const spRows=new Map();
  for(const {r,l} of entriesWithoutSpecies){
   if(!l)continue;
@@ -874,8 +832,7 @@ function render(){
  $('layerCount').textContent=totalOverviewLayers;
  const links=new Set();current.forEach(r=>r.levels.forEach(l=>{if(l.report)links.add(l.report);l.samples.forEach(s=>{if(s.report)links.add(s.report)})}));$('reportCount').textContent=links.size;
 
- const q=$('search').value.trim().toLowerCase(),history=$('history').checked,onlyIssues=$('onlyIssues').checked,liveSel=$('liveBatch').value,batch=$('batch').value,sp=$('species').value,mode=$('mode').value,panel=$('panel').value;
- $('liveBatch').classList.toggle('live-active',Boolean(liveSel));
+ const liveSel=activeLive,sp=activeSpecies,history=activeHistory;
  $('liveCard').classList.toggle('active',Boolean(liveSel));
  syncUrlFilters();
 
@@ -888,7 +845,7 @@ function render(){
   $('liveBanner').classList.add('show');
   $('liveBanner').querySelectorAll('.live-pill-btn').forEach(b=>b.onclick=()=>{
    const k=b.dataset.liveKey;
-   $('liveBatch').value=$('liveBatch').value===k?'__all__':k;
+   activeLive=activeLive===k?'__all__':k;
    render();
   });
  }else{
@@ -901,24 +858,13 @@ function render(){
   if(liveSel==='__all__'&&!r.live)continue;
   if(liveSel&&liveSel!=='__all__'&&r.key!==liveSel)continue;
   if(!liveSel&&!history&&!inOverview(r))continue;
-  if(batch&&r.auto!==batch)continue;
-  if(mode&&r.panel_mode!==mode)continue;
   const spMatch=!sp||r.species===sp;
   if(!r.levels.length){
-   if(panel)continue;
-   if(onlyIssues&&!hasIssue(r,null))continue;
-   const hay=(r.auto+' '+(r.auto_dir||'')+' '+(r.run_dir||'')+' '+r.run_id+' '+(r.species||'')+' '+abbrSp(r.species)+' '+(r.panel_mode||'')+' '+(r.status||'')+' '+(r.empty_reason||'')).toLowerCase();
-   if(q&&!hay.includes(q))continue;
    entriesNoSp.push({r,l:null});
    if(spMatch)entries.push({r,l:null});
    continue;
   }
   for(const l of r.levels){
-   if(panel&&String(l.panel_size)!==panel)continue;
-   if(onlyIssues&&!hasIssue(r,l))continue;
-   const truthHay=l.truth?(l.truth.label+' '+(l.truth.strains||[]).map(s=>s.id).join(' ')+' '+(l.truth.per_sample||[]).flatMap(ps=>(ps.strains||[]).map(s=>s.id)).join(' ')):'';
-   const hay=(r.auto+' '+(r.auto_dir||'')+' '+(r.run_dir||'')+' '+r.run_id+' '+(r.species||'')+' '+abbrSp(r.species)+' '+(r.panel_mode||'')+' '+l.name+' '+(l.dataset_id||'')+' '+(l.dataset_source||'')+' '+truthHay+' '+(l.outdir_rel||'')+' '+l.samples.map(s=>s.sample_id).join(' ')).toLowerCase();
-   if(q&&!hay.includes(q))continue;
    entriesNoSp.push({r,l});
    if(spMatch)entries.push({r,l});
   }
@@ -926,7 +872,7 @@ function render(){
  renderSpeciesQuickBar(entriesNoSp,sp);
  entries.sort((a,b)=>cmpAuto(a.r.auto,b.r.auto)||(a.r.species||'').localeCompare(b.r.species||'')||(a.r.panel_mode||'').localeCompare(b.r.panel_mode||'')||(Number(a.l?.panel_size??1e9)-Number(b.l?.panel_size??1e9))||String(a.l?.name||'').localeCompare(String(b.l?.name||''),undefined,{numeric:true})||b.r.created_at.localeCompare(a.r.created_at));
 
- const anyFilter=Boolean(q||liveSel||batch||sp||mode||panel||onlyIssues||history);
+ const anyFilter=Boolean(liveSel||sp||history);
  $('filterBar').classList.toggle('show',anyFilter);
  if(anyFilter){
   $('filterSummary').textContent=history?('当前显示 '+entries.length+' 条记录（含历史运行）'):('当前命中 '+entries.length+' / '+totalOverviewLayers+' 层');
@@ -994,31 +940,28 @@ function showDetail(entry){
  if(!$('detail').open)$('detail').showModal();
 }
 function resetAllFilters(){
- $('search').value='';$('liveBatch').value='';$('batch').value='';$('species').value='';$('mode').value='';$('panel').value='';
- $('onlyIssues').checked=false;$('history').checked=false;
+ activeLive='';activeSpecies='';activeHistory=false;
  render();
 }
 function toggleLiveCard(){
  if(!data||!data.runs.some(r=>r.live))return;
- $('liveBatch').value=$('liveBatch').value?'':'__all__';
+ activeLive=activeLive?'':'__all__';
  render();
 }
 async function load(){
  $('refresh').disabled=true;
  try{const response=await fetch('./api/status.json',{headers:tag?{'If-None-Match':tag}:{},cache:'no-store'});if(response.status===304){render();return}if(!response.ok)throw new Error('状态接口暂不可用');data=await response.json();tag=response.headers.get('ETag')||'';
   mainRuns=hydrateRuns(data.runs,data.truth_catalog);
-  data.runs=($('history').checked&&historyLoadedFor===data.generated_at)?mainRuns.concat(historyRuns):mainRuns;
+  data.runs=(activeHistory&&historyLoadedFor===data.generated_at)?mainRuns.concat(historyRuns):mainRuns;
   const configuredPollMs=Math.max(1000,Number(data.browser_poll_seconds)*1000);
   if(configuredPollMs!==browserPollMs){browserPollMs=configuredPollMs;schedule()}
   populateFilters();
   $('error').style.display='none';render();
-  if($('history').checked)ensureHistoryLoaded();
+  if(activeHistory)ensureHistoryLoaded();
  }catch(e){$('error').textContent=e.message+'，暂保留上次快照。';$('error').style.display='block'}finally{$('refresh').disabled=false}
 }
 function schedule(){clearInterval(timer);if(!document.hidden)timer=setInterval(load,browserPollMs)}
-['search','liveBatch','batch','species','mode','panel','onlyIssues'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
-$('history').addEventListener('change',()=>{render();if($('history').checked)ensureHistoryLoaded()});
-$('spQuickBar').addEventListener('click',e=>{const b=e.target.closest('button[data-sp]');if(!b)return;$('species').value=b.dataset.sp;render()});
+$('spQuickBar').addEventListener('click',e=>{const b=e.target.closest('button[data-sp]');if(!b)return;activeSpecies=b.dataset.sp;render()});
 $('themeToggle').onclick=toggleTheme;
 $('tabMatrix').onclick=()=>setView('matrix');
 $('tabList').onclick=()=>setView('list');
