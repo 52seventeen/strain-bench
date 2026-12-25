@@ -207,6 +207,7 @@ tr:last-child td{border-bottom:0}
 .badge.wait{color:var(--warn-ink);background:var(--warn-bg);border-color:var(--warn-bd)}
 .badge.sp{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-border);font-style:italic}
 .badge.truth{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-border);font-weight:550}
+.badge.shared{color:var(--ok-ink);background:var(--ok-bg);border-color:var(--ok-bd);font-weight:550}
 .badge.out{color:var(--warn-ink);background:var(--warn-bg);border-color:var(--warn-bd)}
 .badge.warn{color:var(--warn-ink);background:var(--warn-bg);border-color:var(--warn-bd)}
 
@@ -241,6 +242,24 @@ tr:last-child td{border-bottom:0}
 .meta-box{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:13px;line-height:1.7;margin:10px 0}
 .meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0}
 .meta-box code{font-family:var(--font-mono);font-size:12px;background:var(--surface-2);color:var(--ink);padding:2px 6px;border-radius:4px;border:1px solid var(--line-soft);overflow-wrap:anywhere}
+.truth-fold{width:100%;margin:2px 0 4px}
+.truth-fold>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:550;user-select:none}
+.truth-fold>summary::-webkit-details-marker{display:none}
+.truth-fold>summary::before{content:'▸';display:inline-block;font-size:11px;transition:transform .16s}
+.truth-fold[open]>summary::before{transform:rotate(90deg)}
+.truth-fold>summary:hover{text-decoration:underline}
+.truth-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;padding:8px 10px;border-radius:7px;background:var(--surface);border:1px solid var(--line-soft);max-height:210px;overflow:auto}
+.truth-sample-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.truth-sample-row{padding:6px 9px;border-radius:7px;background:var(--surface);border:1px solid var(--line-soft)}
+.truth-sample-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+.truth-sample-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.truth-subfold{margin-top:4px}
+.truth-subfold>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:var(--ink-2);font-size:12px;user-select:none}
+.truth-subfold>summary::-webkit-details-marker{display:none}
+.truth-subfold>summary::before{content:'▸';display:inline-block;font-size:10px;transition:transform .16s}
+.truth-subfold[open]>summary::before{transform:rotate(90deg)}
+.truth-subfold>summary:hover{color:var(--accent)}
+.shared-note{margin:6px 0 0;font-size:12.5px;color:var(--ok-ink)}
 .detail-head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 10px}
 .detail-head-row .detail-title{margin:0}
 .detail-title{font-family:var(--font-serif);font-size:16px;font-weight:700;margin:20px 0 10px;color:var(--ink)}
@@ -510,8 +529,44 @@ function reportTitle(r,l,extra){
 }
 function fmtPct(v){if(v==null)return'';const p=v*100;return(p>=10?p.toFixed(1):p>=1?p.toFixed(1):p.toFixed(2)).replace(/\.0$/,'')+'%'}
 function truthTooltip(t){
- if(!t||!t.strains||!t.strains.length)return'';
- return '真值（'+t.count+' 株'+(t.profile?' · '+t.profile:'')+'）：'+t.strains.map(s=>s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':'')).join(' · ');
+ if(!t)return'';
+ if(t.per_sample&&t.per_sample.length){
+  return '真值（按样本不同，共 '+t.per_sample.length+' 个样本）：'+t.per_sample.map(ps=>{
+   const tag=ps.count+'株'+(ps.profile?'·'+ps.profile:'');
+   const preview=(ps.strains||[]).slice(0,4).map(s=>s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':'')).join(', ');
+   const more=(ps.strains||[]).length>4?' …':'';
+   return ps.sample_id+': '+tag+(preview?' ['+preview+more+']':'');
+  }).join(' ｜ ');
+ }
+ if(!t.strains||!t.strains.length)return t.label||'';
+ const preview=t.strains.slice(0,8).map(s=>s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':'')).join(' · ');
+ const more=t.strains.length>8?(' … 共 '+t.strains.length+' 株'):'';
+ return '真值（'+t.count+' 株'+(t.profile?' · '+t.profile:'')+'）：'+preview+more;
+}
+function renderTruthMetaRow(t){
+ if(!t)return'';
+ const pill=s=>'<code>'+esc(s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':''))+'</code>';
+ if(t.per_sample&&t.per_sample.length){
+  const totalRecs=t.per_sample.reduce((n,ps)=>n+(ps.strains?ps.strains.length:0),0);
+  if(totalRecs<=12){
+   const blocks=t.per_sample.map(ps=>'<div class="truth-sample-row"><div class="truth-sample-head"><strong>'+esc(ps.sample_id||'样本')+'</strong><span class="muted">（'+esc(ps.count+'株'+(ps.profile?'·'+ps.profile:''))+'）</span></div>'+(ps.strains&&ps.strains.length?'<div class="truth-sample-pills">'+ps.strains.map(pill).join('')+'</div>':'')+'</div>').join('');
+   return '<div class="meta-row" style="align-items:flex-start"><strong>真值菌株：</strong><span class="muted">按样本不同（'+t.per_sample.length+' 样本）</span></div><div class="truth-sample-list">'+blocks+'</div>';
+  }
+  const blocks=t.per_sample.map(ps=>{
+   const head='<strong>'+esc(ps.sample_id||'样本')+'</strong> <span class="muted">（'+esc(ps.count+'株'+(ps.profile?'·'+ps.profile:''))+'）</span>';
+   if(!ps.strains||!ps.strains.length)return '<div class="truth-sample-row"><div class="truth-sample-head">'+head+'</div></div>';
+   if(ps.strains.length<=8){
+    return '<div class="truth-sample-row"><div class="truth-sample-head">'+head+'</div><div class="truth-sample-pills">'+ps.strains.map(pill).join('')+'</div></div>';
+   }
+   return '<div class="truth-sample-row"><div class="truth-sample-head">'+head+'</div><details class="truth-subfold"><summary>展开本样本全部 '+ps.strains.length+' 株真值</summary><div class="truth-list">'+ps.strains.map(pill).join('')+'</div></details></div>';
+  }).join('');
+  return '<div class="meta-row"><details class="truth-fold"><summary>真值菌株：按样本查看（'+t.per_sample.length+' 样本 · 共 '+totalRecs+' 条记录）</summary><div class="truth-sample-list">'+blocks+'</div></details></div>';
+ }
+ if(!t.strains||!t.strains.length)return'';
+ if(t.strains.length<=8){
+  return '<div class="meta-row"><strong>真值菌株：</strong>'+t.strains.map(pill).join(' ')+'</div>';
+ }
+ return '<div class="meta-row"><details class="truth-fold"><summary>真值菌株：展开全部 '+t.strains.length+' 株'+(t.profile?'（'+esc(t.profile)+'）':'')+'</summary><div class="truth-list">'+t.strains.map(pill).join('')+'</div></details></div>';
 }
 function truthBadge(t){
  if(!t||!t.label)return'';
@@ -796,7 +851,7 @@ function render(){
   for(const l of r.levels){
    if(panel&&String(l.panel_size)!==panel)continue;
    if(onlyIssues&&!hasIssue(r,l))continue;
-   const truthHay=l.truth?(l.truth.label+' '+(l.truth.strains||[]).map(s=>s.id).join(' ')):'';
+   const truthHay=l.truth?(l.truth.label+' '+(l.truth.strains||[]).map(s=>s.id).join(' ')+' '+(l.truth.per_sample||[]).flatMap(ps=>(ps.strains||[]).map(s=>s.id)).join(' ')):'';
    const hay=(r.auto+' '+(r.auto_dir||'')+' '+(r.run_dir||'')+' '+r.run_id+' '+(r.species||'')+' '+abbrSp(r.species)+' '+(r.panel_mode||'')+' '+l.name+' '+(l.dataset_id||'')+' '+(l.dataset_source||'')+' '+truthHay+' '+(l.outdir_rel||'')+' '+l.samples.map(s=>s.sample_id).join(' ')).toLowerCase();
    if(q&&!hay.includes(q))continue;
    entries.push({r,l});
@@ -844,16 +899,18 @@ function render(){
 function showDetail(entry){
  selected=entry;const {r,l}=entry;
  $('detailTitle').textContent=r.auto+' · '+l.name+(l.dataset_source?' · '+l.dataset_source:l.dataset_id?' · '+l.dataset_id:'');
+ const sharedFlag=l.shared_db?('<span class="badge shared" title="'+esc(l.reused_run_id?('直接复用冻结只读建库目录，源批次：'+l.reused_from+' / '+l.reused_run_id):'直接复用已冻结的只读建库目录，本批次未重复建库')+'">复用只读库'+(l.reused_from?' · 来源 '+esc(l.reused_from):'')+'</span>'):'';
  const postFlag=(r.postprocess_corrected||l.postprocess_corrected)?'<span class="badge warn" title="该批次存在 POSTPROCESS_CORRECTION / postprocess_revision 后处理修正记录">含后处理修正</span>':'';
  const lvlMiss=(l.missing_artifacts&&l.missing_artifacts.length)?'<span class="badge warn" title="本层结果目录缺少预期评估产物">缺产物：'+esc(l.missing_artifacts.join('、'))+'</span>':'';
  const lvlAutoReview=(l.auto_review&&!l.samples.some(s=>s.auto_review===l.auto_review))?'<a class="btn btn-sub" href="'+esc(viewerUrl(l.auto_review,reportTitle(r,l,'复核报告')))+'" target="_blank" rel="noopener noreferrer">本层复核报告</a>':'';
- let html='<div class="pillrow">'+badge(layerState(r,l))+badge(purpose(r),r.invalid?(inOverview(r)?'人工干预':'failed'):r.live?'running':'')+(r.species?'<span class="badge sp">'+esc(r.species)+'</span>':'')+(r.panel_mode?'<span class="badge '+(r.panel_mode==='out-of-panel'?'out':'')+'">'+esc(r.panel_mode)+'</span>':'')+truthBadge(l.truth)+postFlag+lvlMiss+(l.report?reportButton(l.report,'打开本层报告','btn btn-primary btn-sub',reportTitle(r,l)):'')+lvlAutoReview+'</div>';
+ let html='<div class="pillrow">'+badge(layerState(r,l))+badge(purpose(r),r.invalid?(inOverview(r)?'人工干预':'failed'):r.live?'running':'')+(r.species?'<span class="badge sp">'+esc(r.species)+'</span>':'')+(r.panel_mode?'<span class="badge '+(r.panel_mode==='out-of-panel'?'out':'')+'">'+esc(r.panel_mode)+'</span>':'')+truthBadge(l.truth)+sharedFlag+postFlag+lvlMiss+(l.report?reportButton(l.report,'打开本层报告','btn btn-primary btn-sub',reportTitle(r,l)):'')+lvlAutoReview+'</div>';
  const runDir=r.run_dir||r.run_id;
- const truthRow=(l.truth&&l.truth.strains&&l.truth.strains.length)?'<div class="meta-row"><strong>真值菌株：</strong>'+l.truth.strains.map(s=>'<code>'+esc(s.id+(s.abundance!=null?' ('+fmtPct(s.abundance)+')':''))+'</code>').join(' ')+'</div>':'';
- html+='<div class="meta-box">'+truthRow+'<div class="meta-row"><strong>运行目录：</strong><code>'+esc(runDir)+'</code>'+copyBtn(runDir,'复制运行目录')+'</div><div class="meta-row"><strong>结果目录：</strong><code>'+esc(l.outdir_rel||'—')+'</code>'+(l.outdir_rel?copyBtn(l.outdir_rel,'复制结果目录'):'')+'</div><div class="meta-row"><strong>建库目录：</strong><code>'+esc(l.dbdir_rel||'—')+'</code>'+(l.dbdir_rel?copyBtn(l.dbdir_rel,'复制建库目录'):'')+'</div>'+(r.recovery_id?'<div class="meta-row"><strong>恢复记录：</strong><code>'+esc(r.recovery_id)+'</code></div>':'')+'</div>';
- html+='<div class="detail-title">共享数据库建库</div><div class="detail-table"><table><thead><tr><th>工具</th><th>原生执行状态</th><th>墙钟耗时</th><th>峰值内存</th><th>磁盘占用</th><th>请求线程</th></tr></thead><tbody>';
+ const truthRow=renderTruthMetaRow(l.truth);
+ const sharedDirNote=l.shared_db?('<span class="muted">（只读复用自 '+esc(l.reused_from||'源库')+'）</span>'):'';
+ html+='<div class="meta-box">'+truthRow+'<div class="meta-row"><strong>运行目录：</strong><code>'+esc(runDir)+'</code>'+copyBtn(runDir,'复制运行目录')+'</div><div class="meta-row"><strong>结果目录：</strong><code>'+esc(l.outdir_rel||'—')+'</code>'+(l.outdir_rel?copyBtn(l.outdir_rel,'复制结果目录'):'')+'</div><div class="meta-row"><strong>建库目录：</strong><code>'+esc(l.dbdir_rel||'—')+'</code>'+(l.dbdir_rel?copyBtn(l.dbdir_rel,'复制建库目录'):'')+sharedDirNote+'</div>'+(r.recovery_id?'<div class="meta-row"><strong>恢复记录：</strong><code>'+esc(r.recovery_id)+'</code></div>':'')+'</div>';
+ html+='<div class="detail-title">共享数据库建库'+(l.shared_db?'（只读复用）':'')+'</div><div class="detail-table"><table><thead><tr><th>工具</th><th>原生执行状态</th><th>墙钟耗时</th><th>峰值内存</th><th>磁盘占用</th><th>请求线程</th></tr></thead><tbody>';
  html+=l.tools.map(t=>{const b=l.builds[t];const srcTip=b.metric_source?'口径：'+metricSourceLabel(b.metric_source):'';const diskTip=b.disk_mb!=null?('原版报告 Section 5：'+b.disk_mb.toFixed(2)+' MB'):'';return '<tr><td>'+esc(names[t]||t)+'</td><td>'+statusCell(b)+'</td><td title="'+esc(srcTip)+'">'+esc(fmtWall(b))+'</td><td title="'+esc(srcTip)+'">'+esc(fmtRss(b))+'</td><td title="'+esc(diskTip)+'">'+esc(fmtDisk(b))+'</td><td>'+esc(b.requested_threads||'—')+'</td></tr>'}).join('');
- html+='</tbody></table></div><p class="muted small">耗时与峰值内存与原版报告对齐；超时或尚未出报告的任务回退为子进程记录（带 *）。</p>';
+ html+='</tbody></table></div>'+(l.shared_db?'<p class="shared-note">本层直接复用 '+esc(l.reused_from||'冻结源库')+' 的只读建库目录（零重复建库），以上建库耗时、峰值内存与磁盘占用均源自源库实测元数据。</p>':'')+'<p class="muted small">耗时与峰值内存与原版报告对齐；超时或尚未出报告的任务回退为子进程记录（带 *）。</p>';
  html+='<div class="detail-head-row"><div class="detail-title">逐样本 profile 与报告</div><label class="toggle small"><input id="showProfilePerf" type="checkbox"'+(showProfilePerf?' checked':'')+'>显示耗时与内存</label></div><div class="detail-table"><table><thead><tr><th>样本</th>'+l.tools.map(t=>'<th>'+esc(names[t]||t)+'</th>').join('')+'<th>报告</th></tr></thead><tbody>';
  html+=l.samples.map(s=>{
   const repBtns='<div class="actions">'+reportButton(s.report,'报告','btn btn-primary',reportTitle(r,l,s.sample_id))+(s.auto_review?reportButton(s.auto_review,'复核','btn btn-sub',reportTitle(r,l,s.sample_id+' · 复核')):'')+'</div>';
